@@ -18,16 +18,25 @@ if (fs.existsSync(envPath)) {
 
 const nextConfig: NextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
-    // Only our own Blob store — external images (news, publication covers) render via plain <img>
-    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
+    // Serves the static copies made by scripts/build-images.mjs instead of resizing on demand
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
+    deviceSizes: [480, 960, 1600],
+    imageSizes: [],
   },
   async headers() {
     return [
       {
         // Cache Payload media files at the CDN edge for 1 year.
-        // Files are content-addressed (new upload = new filename), so immutable is safe.
+        // A file replaced under the same name can therefore stay stale here; pages normally use the
+        // copies in /m, whose names change with their content.
         source: "/api/media/file/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        source: "/m/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],

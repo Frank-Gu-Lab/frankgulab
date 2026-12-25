@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node --import ./polyfill-node18.mjs ./node_modules/.bin/next dev",
-    "dev:clean": "rm -rf .next && node --import ./polyfill-node18.mjs ./node_modules/.bin/next dev",
-    "build": "node --import ./polyfill-node18.mjs ./node_modules/.bin/next build",
+    "images": "node scripts/build-images.mjs",
+    "dev": "npm run images && node --import ./polyfill-node18.mjs ./node_modules/.bin/next dev",
+    "dev:clean": "rm -rf .next && npm run images && node --import ./polyfill-node18.mjs ./node_modules/.bin/next dev",
+    "build": "npm run images && node --import ./polyfill-node18.mjs ./node_modules/.bin/next build",
     "start": "node --import ./polyfill-node18.mjs ./node_modules/.bin/next start",
     "lint": "next lint",
     "payload": "node --import ./polyfill-node18.mjs ./node_modules/.bin/payload"
@@ -20,6 +21,7 @@
     "lucide-react": "^0.511.0",
     "next": "^15.3.9",
     "payload": "^3.87.0",
+    "pg": "8.20.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sharp": "^0.35.3",

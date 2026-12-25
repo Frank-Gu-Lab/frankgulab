@@ -68,6 +68,7 @@ export async function Contact() {
               alt={photoAlt}
               width={800}
               height={600}
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="h-full w-full object-cover"
             />
           </div>

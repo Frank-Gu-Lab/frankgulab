@@ -132,6 +132,8 @@ The media library stores all uploaded images and files.
 
 Uploaded files are also available when you're editing any record with an image field — you don't need to upload to the media library first.
 
+> New images appear on the site as soon as you publish. The site then rebuilds itself in the background to make smaller, faster copies, which usually takes a few minutes. You don't need to do anything.
+
 ### Deleting a file
 
 1. Click **Media** in the sidebar

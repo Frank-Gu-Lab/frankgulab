@@ -9,6 +9,7 @@ import type { SerializedEditorState } from "lexical"
 import { Linkedin } from "lucide-react"
 import { Navbar } from "@/components/layout/navbar"
 import { Footer } from "@/components/layout/footer"
+import { previewImage } from "@/lib/image-loader"
 import { getSiteSettings } from "@/lib/site-settings"
 
 export const revalidate = 3600
@@ -18,6 +19,18 @@ interface Props {
 }
 
 const SITE_URL = "https://frankgulab.com"
+
+// Without this the page is rendered on every visit; posts published later are cached on first visit
+export async function generateStaticParams() {
+  const payload = await getPayload({ config })
+  const { docs } = await payload.find({
+    collection: "posts",
+    depth: 0,
+    pagination: false,
+    where: { _status: { equals: "published" } },
+  })
+  return docs.map((doc) => ({ slug: doc.slug as string }))
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
@@ -38,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? ((doc.coverImage as { url?: string | null }).url ?? null)
       : null
   const images = cover
-    ? [{ url: cover, alt: doc.title }]
+    ? [{ url: previewImage(cover), alt: doc.title }]
     : [{ url: "/api/og", width: 1200, height: 630, alt: title }]
 
   return {
@@ -155,6 +168,7 @@ export default async function BlogPostPage({ params }: Props) {
               src={post.coverImageUrl}
               alt={post.title}
               fill
+              sizes="(max-width: 768px) 100vw, 704px"
               className="object-cover"
               priority
             />

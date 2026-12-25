@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, Linkedin } from "lucide-react"
 import { SectionLabel } from "@/components/ui/section-label"
@@ -62,8 +63,13 @@ function PubCard({ pub }: { pub: PublicationItem }) {
       </div>
       <div className="relative h-48 w-full shrink-0 overflow-hidden bg-light-grey">
         {pub.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={pub.imageUrl} alt={pub.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+          <Image
+            src={pub.imageUrl}
+            alt={pub.title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
         ) : (
           <div className="h-full w-full bg-light-grey" />
         )}

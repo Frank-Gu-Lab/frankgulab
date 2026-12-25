@@ -105,9 +105,11 @@ export async function People() {
     labPhotos = photoDocs
       .filter((d) => d.photo && typeof d.photo === "object")
       .map((d) => {
-        const img = d.photo as { url?: string | null; alt?: string | null }
+        const img = d.photo as { url?: string | null; alt?: string | null; width?: number | null; height?: number | null }
         return {
           url: img.url ?? "",
+          width: img.width ?? 1300,
+          height: img.height ?? 604,
           alt: img.alt ?? `Lab photo ${d.year}`,
           year: d.year,
           caption: (d.caption as string | null) ?? undefined,

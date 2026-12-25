@@ -24,6 +24,7 @@ function PersonCard({ person, interactive = false, bare = false }: { person: Per
             src={person.photo}
             alt={person.displayName}
             fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px"
             className="object-cover"
           />
         ) : (
@@ -115,7 +116,7 @@ function PersonModal({ person, onClose }: { person: Person; onClose: () => void 
           <div className="flex items-center gap-4 md:hidden">
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-inner bg-light-grey">
               {person.photo ? (
-                <Image src={person.photo} alt={person.displayName} fill className="object-cover" />
+                <Image src={person.photo} alt={person.displayName} fill sizes="56px" className="object-cover" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
                   <span className="font-heading text-xl font-semibold text-grey">{person.displayName.charAt(0)}</span>

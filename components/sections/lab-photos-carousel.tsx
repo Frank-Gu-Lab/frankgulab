@@ -1,5 +1,9 @@
+import Image from "next/image"
+
 export type LabPhoto = {
   url: string
+  width: number
+  height: number
   alt: string
   year: number
   caption?: string
@@ -33,8 +37,14 @@ export function LabPhotosCarousel({ photos }: { photos: LabPhoto[] }) {
             key={i}
             className="relative w-[min(30rem,100vw-3rem)] shrink-0 overflow-hidden rounded-card lg:w-[42rem]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo.url} alt={photo.alt} className="w-full h-auto" />
+            <Image
+              src={photo.url}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
+              sizes="(max-width: 1024px) 480px, 672px"
+              className="w-full h-auto"
+            />
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-ink/60 to-transparent px-4 py-3">
               <span className="font-heading text-xl font-semibold text-white">{photo.year}</span>
             </div>

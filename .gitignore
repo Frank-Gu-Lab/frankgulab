@@ -13,6 +13,10 @@ payload.db-wal
 # uploads (stored in Vercel Blob in production)
 public/uploads/
 
+# made by scripts/build-images.mjs
+public/m/
+lib/media-manifest.json
+
 # env
 .env.local
 .env*.local

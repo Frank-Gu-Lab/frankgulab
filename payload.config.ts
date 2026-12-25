@@ -1,19 +1,22 @@
 import path from "path"
 import { fileURLToPath } from "url"
-import { buildConfig } from "payload"
+import { buildConfig, type PayloadRequest } from "payload"
 import { postgresAdapter } from "@payloadcms/db-postgres"
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob"
 import { lexicalEditor, FixedToolbarFeature } from "@payloadcms/richtext-lexical"
+import { rebuildIfNewImages } from "@/lib/rebuild"
 import { revalidateSite } from "@/lib/revalidate"
 
-type HookArgs = { doc: Record<string, unknown>; previousDoc?: Record<string, unknown> }
+type HookArgs = { doc: Record<string, unknown>; previousDoc?: Record<string, unknown>; req: PayloadRequest }
 
 const wasOrIsPublished = ({ doc, previousDoc }: HookArgs) =>
   doc._status === "published" || previousDoc?._status === "published"
 
 // Covers publish, unpublish (previousDoc was published) and delete (afterDelete passes the deleted doc)
 const revalidateOnPublish = (args: HookArgs) => {
-  if (wasOrIsPublished(args)) revalidateSite()
+  if (!wasOrIsPublished(args)) return
+  revalidateSite()
+  rebuildIfNewImages(args.req.payload)
 }
 
 const revalidatePost = (args: HookArgs) => {
@@ -21,7 +24,17 @@ const revalidatePost = (args: HookArgs) => {
   revalidateSite(args.doc.slug as string)
   const oldSlug = args.previousDoc?.slug
   if (oldSlug && oldSlug !== args.doc.slug) revalidateSite(oldSlug as string)
+  rebuildIfNewImages(args.req.payload)
 }
+
+// A replaced file may already be on the site, and nothing gets published to announce it
+const rebuildOnReplace = ({ doc, previousDoc, req }: HookArgs) => {
+  if (previousDoc?.filename && (doc.filename !== previousDoc.filename || doc.filesize !== previousDoc.filesize)) {
+    revalidateSite()
+    rebuildIfNewImages(req.payload)
+  }
+}
+
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
@@ -100,6 +113,7 @@ export default buildConfig({
 
     {
       slug: "media",
+      hooks: { afterChange: [rebuildOnReplace] },
       access: {
         read: () => true,
         create: ({ req }) => !!req.user,
@@ -498,7 +512,14 @@ export default buildConfig({
   globals: [
     {
       slug: "site-settings",
-      hooks: { afterChange: [() => revalidateSite()] },
+      hooks: {
+        afterChange: [
+          ({ req }) => {
+            revalidateSite()
+            rebuildIfNewImages(req.payload)
+          },
+        ],
+      },
       access: {
         read: () => true,
         update: ({ req }) => isAdmin(req),
